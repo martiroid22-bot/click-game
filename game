@@ -1,0 +1,111 @@
+import pygame
+from random import randint
+
+pygame.init()
+
+window = pygame.display.set_mode((500, 500))
+window.fill((197, 159, 58))
+clock = pygame.time.Clock()
+cards = []
+class Area():
+    def __init__(self, x = 0, y = 0, width = 10, height = 10, color = (217, 59, 0)):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.fill_color = color
+        self.clickable = False
+
+    def color(self, new_color):
+        self.fill_color = new_color
+
+    def fill(self):
+        pygame.draw.rect(window, self.fill_color, self.rect)
+
+    def outline(self):
+        pygame.draw.rect(window, (0, 0 , 0), self.rect, 10)
+
+class Label(Area):
+    def set_text(self, text, fsize = 30, text_color = 'White'):
+        self.text = text
+        self.image = pygame.font.Font(None, fsize).render(self.text, True, text_color)
+        
+    def draw(self, shift_x = 0, shift_y = 0 ):
+        self.fill()
+        window.blit(self.image, (self.rect.x + shift_x, self.rect.y+ shift_y))
+
+card_1 = Label(44, 150 ,70 ,100)
+cards.append(card_1)
+card_2 = Label(158, 150 ,70 ,100 )
+cards.append(card_2)
+card_3 = Label(272, 150,70,100 )
+cards.append(card_3)
+card_4 = Label(386, 150,70 ,100 )
+cards.append(card_4)
+
+for i in cards:
+    i.outline()
+    i.set_text("Click")
+
+timer = Label(0, 0, 100, 50)
+timer.set_text('Время:')
+time_text = Label(410,0, 90,50)
+time_text.set_text('Счет:')
+points = 0
+waiting = 0
+ticks = 0
+seconds = 0
+while True:
+    ticks += 1
+    if ticks % 30 == 0:
+        seconds += 1
+        timer.set_text('Время:' + str(seconds))
+    if seconds >= 10:
+        loss = Label(0, 0, 500, 500, 'red')
+        loss.set_text('Время вышло!', 60, 'blue')
+        loss.draw(110, 180)
+        pygame.display.flip()
+        pygame.time.delay(3000)
+        break
+    card_1.draw(10,40)
+    card_2.draw(10,40)
+    card_3.draw(10,40)
+    card_4.draw(10, 40)
+    timer.draw(10, 10)
+    time_text.draw(20, 20)
+    for i in cards:
+        i.color((217, 59, 0))
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            exit(0)
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            x, y = event.pos
+            for i in range(4):
+                if cards[i].rect.collidepoint(x, y):
+                    if cards[i].clickable:
+                        cards[i].color('Green')
+                        points += 1
+                    else:
+                        cards[i].color('Red')
+                        points -= 1
+    time_text.set_text('Счет:' + str(points))
+    if points >= 5:
+        win = Label(0, 0, 500, 500, 'green')
+        win.set_text('Ты победил!', 60, 'blue')
+        win.draw(140, 180)
+        result_time = Label(90, 230, 250, 250, 'green')
+        result_time.set_text('Время прохождения:' + str(seconds) + 'сек', 40, 'blue')
+        result_time.draw(0, 0)
+        pygame.display.flip()
+        pygame.time.delay(3000)
+        break
+    if waiting == 0:
+        waiting = 15
+        click_card = randint(0, 3)
+        for i in range(4):
+            if i == click_card:
+                cards[i].set_text("Click")
+                cards[i].clickable = True
+            else:
+                cards[i].set_text('')
+                cards[i].clickable = False
+    waiting -= 1
+    pygame.display.flip()
+    clock.tick(30)
